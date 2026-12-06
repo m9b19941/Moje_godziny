@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Moje Godziny</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#1d2a3e;--line:#2a3950;--muted:#9aabc1;--text:#f4f7fb;--accent:#8db7ff;--green:#80d6ad;--red:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#111d30 0,#0b1220 280px);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 18px}.brand{font-weight:800;letter-spacing:.11em;font-size:13px;color:#c7d7ef}.year{font-size:12px;color:var(--muted);background:var(--panel2);padding:7px 11px;border-radius:20px}
+.hero,.card{background:rgba(21,31,48,.96);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 12px 30px #0002}.hero small,.muted,small{color:var(--muted)}.balance{font-size:42px;font-weight:800;letter-spacing:-1.5px;margin:6px 0}.positive{color:var(--green)}.negative{color:var(--red)}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.nav button{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:12px 5px;border-radius:14px;font-weight:650}.nav button.active{background:#dce9ff;color:#15233a;border-color:#dce9ff}
+h2{font-size:18px;margin:0 0 15px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select{width:100%;padding:13px 12px;background:#0e1828;border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;min-height:47px}.full{grid-column:1/-1}
+button{font:inherit;cursor:pointer}.primary{width:100%;padding:14px;border:0;border-radius:14px;background:#dce9ff;color:#14243c;font-weight:800;margin-top:4px}.secondary{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-size:13px}.danger{color:#ffb4b4}.preview{background:#0e1828;border-radius:14px;padding:13px;margin:4px 0 13px}.previewrow,.statrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0}.previewrow span:first-child,.statrow span:first-child{color:var(--muted);font-size:13px}.previewrow strong,.statrow strong{font-variant-numeric:tabular-nums}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.entry:last-child{border-bottom:0}.entrytitle{font-weight:700}.entrymeta{font-size:12px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:6px}.actions button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:7px 9px;font-size:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#0e1828;border-radius:15px;padding:14px}.tile b{display:block;font-size:24px;margin:5px 0;font-variant-numeric:tabular-nums}.tile span{font-size:12px;color:var(--muted)}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.hidden{display:none!important}.empty{text-align:center;padding:24px 8px;color:var(--muted)}.pill{font-size:11px;border-radius:30px;padding:5px 8px;background:#20344c;color:#c8dcf7}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#0b1220ed;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px;backdrop-filter:blur(16px)}
+@media(min-width:600px){body{padding-left:24px;padding-right:24px}.hero{padding:24px}.balance{font-size:48px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">MOJE GODZINY</div><small>Twój prywatny rejestr czasu pracy · 5 lat</small></div><div class="year">2027–2031</div></header>
+<section class="hero"><small>Aktualne saldo godzin</small><div class="balance positive" id="mainBalance">0,00 h</div><small id="balanceCaption">Saldo początkowe + godziny dodane do salda</small></section>
+<nav class="nav"><button class="active" data-tab="register">＋ Rejestr</button><button data-tab="stats">▥ Statystyki</button><button data-tab="settings">⚙ Ustawienia</button></nav>
+<section id="tab-register">
+<div class="card"><h2 id="formTitle">Dodaj dzień pracy</h2>
+<div class="field"><label>DATA (DD/MM/RRRR)</label><input id="date" type="date" min="2027-01-10" max="2031-12-31" value="2027-01-10"></div>
+<div class="field"><label>RODZAJ ZMIANY</label><select id="shift"><option value="Poranna">Poranna · 06:00–14:00</option><option value="Popołudniowa">Popołudniowa · 14:00–21:30</option><option value="Sobota">Sobota · godziny ręczne</option></select></div>
+<div class="grid"><div class="field"><label>ROZPOCZĘCIE</label><input id="start" type="time" value="06:00"></div><div class="field"><label>ZAKOŃCZENIE</label><input id="end" type="time" value="14:00"></div></div>
+<div class="preview"><div class="previewrow"><span>Odliczana przerwa</span><strong id="breakVal">1,00 h</strong></div><div class="previewrow"><span>Czas pracy</span><strong id="workedVal">7,00 h</strong></div><div class="previewrow"><span id="extraLabel">Nadgodziny do rozliczenia</span><strong id="extraVal">0,00 h</strong></div></div>
+<button class="primary" id="saveEntry">Dodaj do rejestru</button><button class="secondary hidden" id="cancelEdit" style="width:100%;margin-top:8px">Anuluj edycję</button>
+<p class="note">W dni robocze przerwa odejmuje się automatycznie. W sobotę zapisujemy pełny czas bez odejmowania przerwy.</p>
+</div>
+<div class="card"><h2>Ostatnie wpisy</h2><div id="entriesList" class="empty">Nie ma jeszcze wpisów. Dodaj pierwszy dzień pracy.</div></div>
+</section>
+<section id="tab-stats" class="hidden">
+<div class="card"><h2>Podsumowanie miesiąca</h2><div class="field"><label>WYBIERZ MIESIĄC</label><input id="month" type="month" min="2027-01" max="2031-12" value="2027-01"></div>
+<div class="tiles">
+<div class="tile"><span>Przepracowane pn–pt</span><b id="workedMonth">0,00</b><span>godzin</span></div>
+<div class="tile"><span>Nadgodziny pn–pt</span><b id="otMonth">0,00</b><span>godzin</span></div>
+<div class="tile"><span>Do wypłaty</span><b id="paidMonth">0,00</b><span>godzin</span></div>
+<div class="tile"><span>Soboty do salda</span><b id="satMonth">0,00</b><span>godzin</span></div>
+</div>
+<div class="field" style="margin-top:16px"><label>DEKLARACJA NADGODZIN DO WYPŁATY W TYM MIESIĄCU</label><input id="payout" type="number" min="0" step=".25" value="10"></div>
+<div class="preview"><div class="previewrow"><span>Niewykorzystana deklaracja (przepada)</span><strong id="unused">10,00 h</strong></div><div class="previewrow"><span>Dodane do salda w miesiącu</span><strong id="addedMonth">0,00 h</strong></div><div class="previewrow"><span>Saldo na koniec miesiąca</span><strong id="monthEnd">0,00 h</strong></div></div>
+<p class="note">Wypłata jest ograniczona do faktycznie wypracowanych nadgodzin. Niewykorzystana część deklaracji nie przechodzi na kolejny miesiąc. Soboty zawsze trafiają w całości do salda.</p>
+</div>
+<div class="card"><h2>Historia wybranego miesiąca</h2><div id="monthList" class="empty">Brak wpisów w tym miesiącu.</div></div>
+</section>
+<section id="tab-settings" class="hidden">
+<div class="card"><h2>Ustawienia ewidencji</h2>
+<div class="field"><label>SALDO POCZĄTKOWE NA 10/01/2027 (GODZINY DZIESIĘTNE)</label><input id="opening" type="number" step=".25" value="0"></div>
+<p class="note">Wpisz aktualne saldo, które masz na dzień rozpoczęcia ewidencji. Przykład: 12,50 oznacza 12 godzin i 30 minut. Wartość ujemna jest dozwolona.</p>
+<div class="preview"><div class="statrow"><span>Okres ewidencji</span><strong>10/01/2027–31/12/2031</strong></div><div class="statrow"><span>Poranna</span><strong>06:00–14:00 · 1 h przerwy</strong></div><div class="statrow"><span>Popołudniowa</span><strong>14:00–21:30 · 0,5 h przerwy</strong></div><div class="statrow"><span>Sobota</span><strong>Całość do salda</strong></div></div>
+<button class="primary" id="export">Eksportuj kopię danych (JSON)</button><button class="secondary" id="importBtn" style="width:100%;margin-top:8px">Wczytaj kopię danych</button><input id="importFile" type="file" accept=".json,application/json" class="hidden">
+<button class="secondary danger" id="clear" style="width:100%;margin-top:8px">Usuń wszystkie wpisy</button>
+<p class="note">Dane z lat 2027–2031 zapisują się lokalnie w tej przeglądarce na tym iPhonie. Warto regularnie eksportować kopię zapasową.</p>
+</div></section>
+</main><div class="footer">MOJE GODZINY · Dane przechowywane lokalnie na urządzeniu</div>
+<script>
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem('mojeGodziny2027')||'{"entries":[],"opening":0,"payouts":{}}');
+let editing=null;
+const fmt=n=>(Number(n)||0).toFixed(2).replace('.',',');
+const datePL=s=>{if(!s)return'';const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+const dur=(a,b)=>{if(!a||!b)return 0;let [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let v=h2*60+m2-h1*60-m1;if(v<0)v+=1440;return v/60};
+const isSat=s=>new Date(s+'T12:00:00').getDay()===6;
+function save(){localStorage.setItem('mojeGodziny2027',JSON.stringify(data));render()}
+function shiftDefaults(){let s=$('shift').value;if(s==='Poranna'){$('start').value='06:00';$('end').value='14:00'}else if(s==='Popołudniowa'){$('start').value='14:00';$('end').value='21:30'}else{$('start').value='06:00';$('end').value='12:00'}preview()}
+function calc(){let sh=$('shift').value,raw=dur($('start').value,$('end').value),br=sh==='Poranna'?1:sh==='Popołudniowa'?.5:0,worked=Math.max(0,raw-br),extra=sh==='Sobota'?raw:Math.max(0,worked-7);return{raw,br,worked,extra}}
+function preview(){let c=calc(),sat=$('shift').value==='Sobota';$('breakVal').textContent=fmt(c.br)+' h';$('workedVal').textContent=fmt(c.worked)+' h';$('extraLabel').textContent=sat?'Całość do salda':'Nadgodziny ponad 7 h';$('extraVal').textContent=fmt(c.extra)+' h'}
+function monthData(m){let es=data.entries.filter(e=>e.date.slice(0,7)===m),worked=es.filter(e=>e.shift!=='Sobota').reduce((s,e)=>s+e.worked,0),ot=es.filter(e=>e.shift!=='Sobota').reduce((s,e)=>s+e.ot,0),sat=es.filter(e=>e.shift==='Sobota').reduce((s,e)=>s+e.raw,0),decl=Number(data.payouts[m]??10),paid=Math.min(ot,Math.max(0,decl)),added=Math.max(0,ot-paid)+sat;return{es,worked,ot,sat,decl,paid,unused:Math.max(0,decl-paid),added}}
+function balanceAt(m){
+ let total=Number(data.opening)||0;
+ const [targetYear,targetMonth]=m.split('-').map(Number);
+ for(let y=2027;y<=targetYear;y++){
+   const lastMonth=(y===targetYear)?targetMonth:12;
+   for(let mo=1;mo<=lastMonth;mo++){
+     const mm=`${y}-${String(mo).padStart(2,'0')}`;
+     total+=monthData(mm).added;
+   }
+ }
+ return total;
+}
+function render(){let m=$('month').value||'2027-01';let bal=balanceAt('2031-12');$('mainBalance').textContent=fmt(bal)+' h';$('mainBalance').className='balance '+(bal>=0?'positive':'negative');$('opening').value=data.opening??0;
+let list=[...data.entries].sort((a,b)=>b.date.localeCompare(a.date));$('entriesList').className=list.length?'':'empty';$('entriesList').innerHTML=list.length?list.slice(0,12).map(e=>entryHTML(e)).join(''):'Nie ma jeszcze wpisów. Dodaj pierwszy dzień pracy.';
+let x=monthData(m);$('workedMonth').textContent=fmt(x.worked);$('otMonth').textContent=fmt(x.ot);$('paidMonth').textContent=fmt(x.paid);$('satMonth').textContent=fmt(x.sat);$('payout').value=data.payouts[m]??10;$('unused').textContent=fmt(x.unused)+' h';$('addedMonth').textContent=fmt(x.added)+' h';$('monthEnd').textContent=fmt(balanceAt(m))+' h';$('monthList').className=x.es.length?'':'empty';$('monthList').innerHTML=x.es.length?[...x.es].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>entryHTML(e)).join(''):'Brak wpisów w tym miesiącu.'}
+function entryHTML(e){return `<div class="entry"><div><div class="entrytitle">${datePL(e.date)} · ${e.shift}</div><div class="entrymeta">${e.start}–${e.end} · ${fmt(e.worked)} h pracy${e.shift==='Sobota'?' · '+fmt(e.raw)+' h do salda':e.ot>0?' · +'+fmt(e.ot)+' h nadgodzin':''}</div></div><div class="actions"><button onclick="editEntry('${e.id}')">Edytuj</button><button class="danger" onclick="deleteEntry('${e.id}')">Usuń</button></div></div>`}
+function resetForm(){editing=null;$('formTitle').textContent='Dodaj dzień pracy';$('saveEntry').textContent='Dodaj do rejestru';$('cancelEdit').classList.add('hidden');$('date').value='2027-01-10';$('shift').value='Poranna';shiftDefaults()}
+window.editEntry=id=>{let e=data.entries.find(x=>x.id===id);if(!e)return;editing=id;$('date').value=e.date;$('shift').value=e.shift;$('start').value=e.start;$('end').value=e.end;$('formTitle').textContent='Edytuj wpis';$('saveEntry').textContent='Zapisz zmiany';$('cancelEdit').classList.remove('hidden');preview();document.querySelector('[data-tab="register"]').click();window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteEntry=id=>{if(confirm('Usunąć ten wpis?')){data.entries=data.entries.filter(e=>e.id!==id);save()}};
+$('shift').addEventListener('change',shiftDefaults);['start','end'].forEach(id=>$(id).addEventListener('input',preview));
+$('saveEntry').onclick=()=>{let date=$('date').value,sh=$('shift').value,start=$('start').value,end=$('end').value;if(!date||date<'2027-01-10'||date>'2031-12-31'){alert('Ewidencja obejmuje daty od 10/01/2027 do 31/12/2031.');return}if(!start||!end||dur(start,end)<=0){alert('Sprawdź godzinę rozpoczęcia i zakończenia.');return}let dow=new Date(date+'T12:00:00').getDay();if(sh==='Sobota'&&!isSat(date)){alert('Wybrana data nie jest sobotą.');return}if(sh!=='Sobota'&&(dow===0||dow===6)){alert('Dla soboty wybierz „Sobota”. Niedziela nie jest zwykłym dniem roboczym.');return}let c=calc(),e={id:editing||String(Date.now()),date,shift:sh,start,end,raw:c.raw,worked:c.worked,ot:sh==='Sobota'?0:c.extra};if(editing)data.entries=data.entries.map(x=>x.id===editing?e:x);else data.entries.push(e);save();resetForm()};
+$('cancelEdit').onclick=resetForm;
+$('month').onchange=render;$('payout').onchange=()=>{let m=$('month').value;data.payouts[m]=Math.max(0,Number($('payout').value)||0);save()};
+$('opening').onchange=()=>{data.opening=Number($('opening').value)||0;save()};
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));['register','stats','settings'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));render()});
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moje-godziny-kopia.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async ev=>{try{let x=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(x.entries))throw Error();data=x;save();alert('Kopia została wczytana.')}catch(e){alert('Nie udało się wczytać kopii.')}};
+$('clear').onclick=()=>{if(confirm('Usunąć wszystkie wpisy i deklaracje?')){data={entries:[],opening:0,payouts:{}};save()}};
+render();preview();
+</script></body></html>
